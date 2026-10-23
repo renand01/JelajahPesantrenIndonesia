@@ -21,28 +21,6 @@ Pesantren App memiliki antarmuka bertema terang (*light theme*) dengan kombinasi
 - **Pengurutan Alfabet** — Data pada setiap halaman diurutkan berdasarkan abjad A–Z secara otomatis.
 - **Status Data** — Menampilkan indikator loading serta penanganan kondisi error dan data kosong.
 
-## 📸 Tangkapan Layar Aplikasi
-
-### 1. Halaman Daftar Provinsi
-
-Menampilkan seluruh daftar provinsi di Indonesia beserta kolom pencarian untuk menyaring provinsi.
-
-<!-- Tambahkan screenshot halaman provinsi di sini -->
-<!-- <img width="270" height="642" alt="Halaman Provinsi" src="URL_SCREENSHOT_PROVINSI" /> -->
-
-### 2. Halaman Daftar Kabupaten/Kota
-
-Menampilkan daftar kabupaten/kota berdasarkan provinsi yang dipilih beserta kolom pencarian.
-
-<!-- Tambahkan screenshot halaman kabupaten/kota di sini -->
-<!-- <img width="270" height="642" alt="Halaman Kabupaten" src="URL_SCREENSHOT_KABUPATEN" /> -->
-
-### 3. Halaman Daftar Pesantren
-
-Menampilkan daftar pesantren di kabupaten/kota yang dipilih, lengkap dengan informasi NSPP, pengasuh/kyai, dan alamat.
-
-<!-- Tambahkan screenshot halaman pesantren di sini -->
-<!-- <img width="270" height="642" alt="Halaman Pesantren" src="URL_SCREENSHOT_PESANTREN" /> -->
 
 ## 🛠️ Teknologi dan Package
 
