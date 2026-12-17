@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/provinsi.dart';
 import '../models/kabupaten.dart';
 import '../services/api_service.dart';
+import '../services/local_storage_service.dart';
 import 'pesantren_page.dart';
 
 class KabupatenPage extends StatefulWidget {
@@ -46,37 +47,45 @@ class _KabupatenPageState extends State<KabupatenPage> {
 
   @override
   Widget build(BuildContext context) {
-    const Color darkTeal = Color(0xFF1D4F60);
-    const Color lightMint = Color(0xFFC4E6C3);
+    const Color darkTeal = Color(0xFF1A6B5A);
+    const Color lightGreenBg = Color(0xFFE8F5E9);
+    const Color cardBorder = Color(0xFFB2DFDB);
 
     return Scaffold(
+      backgroundColor: lightGreenBg,
       appBar: AppBar(
-        title: Text('Kab/Kota (${widget.provinsi.nama})', style: const TextStyle(fontWeight: FontWeight.bold)),
+        backgroundColor: darkTeal,
+        foregroundColor: Colors.white,
+        title: Text(
+          'Kab/Kota (${widget.provinsi.nama})',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(12.0),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
             child: TextField(
               controller: _searchController,
               onChanged: _filterSearch,
               decoration: InputDecoration(
                 hintText: 'Cari Kabupaten/Kota...',
-                prefixIcon: const Icon(Icons.search, color: darkTeal),
+                hintStyle: TextStyle(color: Colors.grey[500], fontSize: 14),
+                prefixIcon: const Icon(Icons.search, color: darkTeal, size: 22),
                 filled: true,
                 fillColor: Colors.white,
-                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: lightMint, width: 1.5),
+                  borderRadius: BorderRadius.circular(28),
+                  borderSide: const BorderSide(color: cardBorder, width: 1),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: lightMint, width: 1.5),
+                  borderRadius: BorderRadius.circular(28),
+                  borderSide: const BorderSide(color: cardBorder, width: 1),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: darkTeal, width: 2),
+                  borderRadius: BorderRadius.circular(28),
+                  borderSide: const BorderSide(color: darkTeal, width: 1.5),
                 ),
               ),
             ),
@@ -98,33 +107,67 @@ class _KabupatenPageState extends State<KabupatenPage> {
                 }
 
                 return ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   itemCount: _filteredKabupaten.length,
                   itemBuilder: (context, index) {
                     final kab = _filteredKabupaten[index];
-                    return Card(
-                      color: Colors.white,
-                      elevation: 1,
-                      margin: const EdgeInsets.symmetric(vertical: 4),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      child: ListTile(
-                        leading: const CircleAvatar(
-                          backgroundColor: lightMint,
-                          child: Icon(Icons.location_city, color: darkTeal),
-                        ),
-                        title: Text(
-                          kab.nama,
-                          style: const TextStyle(fontWeight: FontWeight.w600, color: darkTeal),
-                        ),
-                        trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: darkTeal),
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => PesantrenPage(kabupaten: kab),
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 3),
+                      child: Material(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        borderRadius: BorderRadius.circular(14),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: () {
+                            LocalStorageService.addHistory(
+                              type: 'kabupaten',
+                              nama: kab.nama,
+                              detail: 'Provinsi ${widget.provinsi.nama}',
+                            );
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => PesantrenPage(kabupaten: kab),
+                              ),
+                            );
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFE0F2F1),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: const Icon(
+                                    Icons.location_city_rounded,
+                                    color: darkTeal,
+                                    size: 20,
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Text(
+                                    kab.nama,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 15,
+                                      color: Color(0xFF263238),
+                                    ),
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.chevron_right_rounded,
+                                  color: Colors.grey,
+                                  size: 22,
+                                ),
+                              ],
                             ),
-                          );
-                        },
+                          ),
+                        ),
                       ),
                     );
                   },

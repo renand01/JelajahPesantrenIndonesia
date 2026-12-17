@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/kabupaten.dart';
 import '../models/pesantren.dart';
 import '../services/api_service.dart';
+import 'detail_pesantren_page.dart';
 
 class PesantrenPage extends StatefulWidget {
   final Kabupaten kabupaten;
@@ -32,10 +33,7 @@ class _PesantrenPageState extends State<PesantrenPage> {
   void _filterSearch(String query) {
     setState(() {
       _filteredPesantren = _allPesantren.where((item) {
-        final matchesNama = item.nama.toLowerCase().contains(query.toLowerCase());
-        final matchesKyai = item.kyai.toLowerCase().contains(query.toLowerCase());
-        final matchesAlamat = item.alamat.toLowerCase().contains(query.toLowerCase());
-        return matchesNama || matchesKyai || matchesAlamat;
+        return item.nama.toLowerCase().contains(query.toLowerCase());
       }).toList();
     });
   }
@@ -48,37 +46,46 @@ class _PesantrenPageState extends State<PesantrenPage> {
 
   @override
   Widget build(BuildContext context) {
-    const Color darkTeal = Color(0xFF1D4F60);
+    const Color darkTeal = Color(0xFF1A6B5A);
     const Color lightMint = Color(0xFFC4E6C3);
+    const Color lightGreenBg = Color(0xFFE8F5E9);
+    const Color cardBorder = Color(0xFFB2DFDB);
 
     return Scaffold(
+      backgroundColor: lightGreenBg,
       appBar: AppBar(
-        title: Text('Pesantren di ${widget.kabupaten.nama}', style: const TextStyle(fontWeight: FontWeight.bold)),
+        backgroundColor: darkTeal,
+        foregroundColor: Colors.white,
+        title: Text(
+          'Pesantren di ${widget.kabupaten.nama}',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(12.0),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
             child: TextField(
               controller: _searchController,
               onChanged: _filterSearch,
               decoration: InputDecoration(
-                hintText: 'Cari Pesantren, Kyai, Alamat...',
-                prefixIcon: const Icon(Icons.search, color: darkTeal),
+                hintText: 'Cari Pesantren...',
+                hintStyle: TextStyle(color: Colors.grey[500], fontSize: 14),
+                prefixIcon: const Icon(Icons.search, color: darkTeal, size: 22),
                 filled: true,
                 fillColor: Colors.white,
-                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: lightMint, width: 1.5),
+                  borderRadius: BorderRadius.circular(28),
+                  borderSide: const BorderSide(color: cardBorder, width: 1),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: lightMint, width: 1.5),
+                  borderRadius: BorderRadius.circular(28),
+                  borderSide: const BorderSide(color: cardBorder, width: 1),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: darkTeal, width: 2),
+                  borderRadius: BorderRadius.circular(28),
+                  borderSide: const BorderSide(color: darkTeal, width: 1.5),
                 ),
               ),
             ),
@@ -100,72 +107,92 @@ class _PesantrenPageState extends State<PesantrenPage> {
                 }
 
                 return ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                   itemCount: _filteredPesantren.length,
                   itemBuilder: (context, index) {
                     final ponpes = _filteredPesantren[index];
-                    return Card(
-                      color: Colors.white,
-                      elevation: 2,
-                      margin: const EdgeInsets.symmetric(vertical: 6.0),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: const BorderSide(color: lightMint, width: 1.5),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(14.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              ponpes.nama,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: darkTeal,
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Material(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => DetailPesantrenPage(
+                                  pesantren: ponpes,
+                                  namaKabupaten: widget.kabupaten.nama,
+                                ),
                               ),
+                            );
+                          },
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: cardBorder, width: 1.2),
                             ),
-                            const SizedBox(height: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: lightMint,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                'NSPP: ${ponpes.nspp}',
-                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: darkTeal),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            padding: const EdgeInsets.all(14.0),
+                            child: Row(
                               children: [
-                                const Icon(Icons.person, size: 16, color: darkTeal),
-                                const SizedBox(width: 6),
-                                Expanded(
-                                  child: Text(
-                                    'Pengasuh/Kyai: ${ponpes.kyai}',
-                                    style: const TextStyle(color: Colors.black87),
+                                Container(
+                                  width: 42,
+                                  height: 42,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFE0F2F1),
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
+                                  child: const Icon(
+                                    Icons.mosque_rounded,
+                                    color: darkTeal,
+                                    size: 22,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        ponpes.nama,
+                                        style: const TextStyle(
+                                          fontSize: 15.5,
+                                          fontWeight: FontWeight.bold,
+                                          color: Color(0xFF263238),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: lightMint,
+                                          borderRadius: BorderRadius.circular(6),
+                                        ),
+                                        child: Text(
+                                          'NSPP: ${ponpes.nspp}',
+                                          style: const TextStyle(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w600,
+                                            color: darkTeal,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.chevron_right_rounded,
+                                  color: Colors.grey,
+                                  size: 22,
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 4),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Icon(Icons.location_on, size: 16, color: darkTeal),
-                                const SizedBox(width: 6),
-                                Expanded(
-                                  child: Text(
-                                    'Alamat: ${ponpes.alamat}',
-                                    style: const TextStyle(fontStyle: FontStyle.italic, color: Colors.black54),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     );
